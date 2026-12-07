@@ -1,4 +1,6 @@
+import bcrypt from 'bcrypt';
 import mongoose from "mongoose";
+
 
 const userSchema = new mongoose.Schema(
     {
@@ -35,12 +37,15 @@ const userSchema = new mongoose.Schema(
     {timestamps : true}
 )
 
-userSchema.pre('save' , function saveUser(next){
+userSchema.pre('save' , function saveUser(){
     const user = this;
     user.avatar = `https://robohash.org/${user.username}`;
-    next();
+    const SALT = bcrypt.genSaltSync(9);
+    const hashedPassword = bcrypt.hashSync(user.password , SALT);
+    user.password = hashedPassword;
+    
 })
 
 const User = mongoose.model('User' , userSchema);
 
-export default User
+export default User;
