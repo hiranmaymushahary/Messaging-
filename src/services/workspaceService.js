@@ -1,6 +1,3 @@
-
-
-
 import { StatusCodes } from 'http-status-codes';
 import {v4 as uuidv4} from 'uuid';
 
@@ -8,9 +5,6 @@ import channelRepository from '../repositories/channelRepository';
 import workspaceRepository from '../repositories/workspaceRepository.js'
 import ClientError from '../utils/errors/clientError';
 import ValidationError from '../utils/errors/validationError.js';
-
-
-
 
 
 
@@ -33,13 +27,13 @@ const isUserMemberOfWorkspace = (workspace , userId) => {
     )
 }
 
-/*
+
 const isChannelAlreadyPartOfWorkspace = (workspace , channelName) => {
     return workspace.channel.find(
         (channel) => channel.Name.toLowercase() == channelName.toLowercase()
     )
 }
-*/
+
 
 
 export const createWorkspaceService = async(workspaceData) => {
@@ -161,4 +155,145 @@ export const getWorkspaceService = async(workspaceId , userId) => {
         throw error;
     }
 
+}
+
+
+export const getWorkspaceByJoinCodeService = async(joincode , userId) => {
+    try {
+        const workspace = await workspaceRepository.getWorkSpaceByJoinCode(joincode);
+        if(!workspace){
+            throw new ClientError({
+                explanation : 'Invalid data sent from the client',
+                message : 'Workspace not found',
+                statusCodes : StatusCodes.NOT_FOUND
+            })
+
+        }
+
+        const isMember = isUserMemberOfWorkspace(workspace , userId);
+        if(!isMember){
+            throw new ClientError ({
+                explanation : 'Invalid data sent from the client',
+                message : 'User is not a member of workspace',
+                statusCodes : StatusCodes.UNAUTHORIZED
+            })
+        }
+        return workspace;
+    } catch (error) {
+        console.log('Get workspace by join code service error' , error);
+        throw error;
+    }
+}
+
+
+export const updatedWorkspaceService = async(workspaceId , workspaceData , userId) => {
+
+    try {
+        const workspace = await workspaceRepository.getById(workspaceId);
+        if(!workspace){
+            throw new ClientError({
+                explanation : 'Invald data send from the client',
+                message : 'Workspaces not found',
+                statusCodes : StatusCodes.NOT_FOUND
+            });
+        }
+    
+        const isAdmin = isUserAdminOfWorkspace(workspace , userId);
+        if(!isAdmin){
+            throw new ClientError({
+                explanation : 'Invalid data sent from the client',
+                message : 'User is not admin of work space',
+                statusCodes : StatusCodes.UNAUTHORIZED
+            })
+        }
+    
+        const updatedWorkspace = await workspaceRepository.update(workspaceId , workspaceData);
+        return updatedWorkspace;
+    } catch (error) {
+        console.log('Update workspace service error');
+        throw error;
+    }
+
+}
+
+
+export const addMemberToWorkspaceService = async (workspaceId , memberId , role , userId) => {
+    const workspace = await workspaceRepository.getById(workspaceId);
+    if(!workspace){
+        throw new ClientError({
+            explanation : 'Invalid data sent from the client',
+            message : 'Workspace not found',
+            statuscodes : StatusCodes.NOT_FOUND
+        })
+    }
+
+    const isAdmin = isUserAdminOfWorkspace(workspace , userId );
+    if(!isAdmin){
+        throw new ClientError({
+            explanation : 'Invalid data sent from the client',
+            message : 'You are not admin of these',
+            statusCodes : StatusCodes.UNAUTHORIZED
+        })
+    }
+
+
+    const isValidUser = await workspaceRepository.getById(memberId);
+    if(!isValidUser){
+        throw new ClientError({
+            explanation : 'Invalid data sent from the client',
+            message : 'User not found',
+            statusCodes : StatusCodes.NOT_FOUND
+        })
+    }
+
+    const isMember = isUserMemberOfWorkspace(memberId , role);
+    if(isMember){
+        throw new ClientError({
+            explanation : 'Invalid data sent from the client',
+            message : 'Member is already part of workspace',
+            statusCodes : StatusCodes.UNAUTHORIZED
+        })
+    }
+
+    const response = await workspaceRepository.addMemberToWorkspace(workspaceId , memberId , role);
+    return response;
+
+}
+
+
+export const addChannelToWorkspaceService = async(workspaceId , channelName , userId) => {
+    try {
+        const workspace = await workspaceRepository.getWorkspaceDetailsById(workspaceId);
+        if(!workspace){
+            throw new ClientError({
+                explanation : 'Invalid data sent from the client',
+                message : 'Workspace not found',
+                statusCodes : StatusCodes.NOT_FOUND
+            })
+        }
+
+        const isAdmin = isUserAdminOfWorkspace(workspace , userId);
+        if(!isAdmin){
+            throw new ClientError({
+                explanation : 'Invalid data sent from the client',
+                message : 'User is not an admin of workspace',
+                statusCodes : StatusCodes.UNAUTHORIZED
+            })
+        }
+
+        const isChannelIsPresent = isChannelAlreadyPartOfWorkspace(workspace , channelName);
+        if(isChannelIsPresent){
+            throw new ClientError({
+                explanation : 'Invalid data sent from the client',
+                message : 'Channel is already part of workspace',
+                statusCodes : StatusCodes.UNAUTHORIZED
+            })
+        }
+
+        const response = await workspaceRepository.addChannelToWorkspace(workspace , channelName);
+        return response;
+    } catch (error) {
+        console.log(' Add chanel to workspace service error' , error);
+        throw error;
+    }
 }
