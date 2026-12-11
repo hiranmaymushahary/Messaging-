@@ -9,9 +9,9 @@ import { customErrorResponse,
 
 
 
-export const isAuthenthicated = async(req , res , next) => {
+export const isAuthenticated = async(req , res , next) => {
     try {
-        const token = req.header['x-access-token'];
+        const token = req.headers['x-access-token'];
         if(!token){
             return res
             .status(StatusCodes.FORBIDDEN)

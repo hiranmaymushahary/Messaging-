@@ -46,20 +46,20 @@ const workspaceRepository = {
             throw new ClientError({
                 explanation : 'Invalid data sent from the client',
                 message : 'Workspace not found',
-                statusCodes : StatusCodes.NOT_Found
+                statusCodes : StatusCodes.NOT_FOUND
             })
         }
         return workspace;
     },
 
-    addMemberToWorkspace : async function (memberId , workspaceId , role) {
+    addMemberToWorkspace : async function (workspaceId , memberId , role) {
         const workspace = await Workspace.findById(workspaceId);
 
         if(!workspace){
             throw new ClientError({
                 explanation : 'Invalid data sent from the client',
                 message : 'Workspace not found',
-                statusCodes : StatusCodes.NOT_Found
+                statusCodes : StatusCodes.NOT_FOUND
             })
         }
 

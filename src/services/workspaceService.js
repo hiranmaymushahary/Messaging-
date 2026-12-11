@@ -1,9 +1,9 @@
 import { StatusCodes } from 'http-status-codes';
 import {v4 as uuidv4} from 'uuid';
 
-import channelRepository from '../repositories/channelRepository';
+import channelRepository from '../repositories/channelRepository.js';
 import workspaceRepository from '../repositories/workspaceRepository.js'
-import ClientError from '../utils/errors/clientError';
+import ClientError from '../utils/errors/clientError.js';
 import ValidationError from '../utils/errors/validationError.js';
 
 
@@ -39,12 +39,12 @@ const isChannelAlreadyPartOfWorkspace = (workspace , channelName) => {
 export const createWorkspaceService = async(workspaceData) => {
 
     try {
-        const joincode = uuidv4().substring(0,6).toUpperCase();
+        const joinCode = uuidv4().substring(0,6).toUpperCase();
 
         const response = await workspaceRepository.create({
             name : workspaceData.name,
             description : workspaceData.description,
-            joincode
+            joinCode
 
         })
 
