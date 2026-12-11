@@ -2,6 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 import {v4 as uuidv4} from 'uuid';
 
 import channelRepository from '../repositories/channelRepository.js';
+import userRepository from '../repositories/userRepository.js';
 import workspaceRepository from '../repositories/workspaceRepository.js'
 import ClientError from '../utils/errors/clientError.js';
 import ValidationError from '../utils/errors/validationError.js';
@@ -30,7 +31,7 @@ const isUserMemberOfWorkspace = (workspace , userId) => {
 
 const isChannelAlreadyPartOfWorkspace = (workspace , channelName) => {
     return workspace.channel.find(
-        (channel) => channel.Name.toLowercase() == channelName.toLowercase()
+        (channel) => channel.name.toLowercase() == channelName.toLowercase()
     )
 }
 
@@ -218,7 +219,8 @@ export const updatedWorkspaceService = async(workspaceId , workspaceData , userI
 
 
 export const addMemberToWorkspaceService = async (workspaceId , memberId , role , userId) => {
-    const workspace = await workspaceRepository.getById(workspaceId);
+    try {
+        const workspace = await workspaceRepository.getById(workspaceId);
     if(!workspace){
         throw new ClientError({
             explanation : 'Invalid data sent from the client',
@@ -237,7 +239,7 @@ export const addMemberToWorkspaceService = async (workspaceId , memberId , role 
     }
 
 
-    const isValidUser = await workspaceRepository.getById(memberId);
+    const isValidUser = await userRepository.getById(memberId);
     if(!isValidUser){
         throw new ClientError({
             explanation : 'Invalid data sent from the client',
@@ -246,7 +248,7 @@ export const addMemberToWorkspaceService = async (workspaceId , memberId , role 
         })
     }
 
-    const isMember = isUserMemberOfWorkspace(memberId , role);
+    const isMember = isUserMemberOfWorkspace(workspace , memberId);
     if(isMember){
         throw new ClientError({
             explanation : 'Invalid data sent from the client',
@@ -257,6 +259,10 @@ export const addMemberToWorkspaceService = async (workspaceId , memberId , role 
 
     const response = await workspaceRepository.addMemberToWorkspace(workspaceId , memberId , role);
     return response;
+    } catch (error) {
+        console.log('add member to workspace service error ' , error);
+        throw error;
+    }
 
 }
 
@@ -290,7 +296,7 @@ export const addChannelToWorkspaceService = async(workspaceId , channelName , us
             })
         }
 
-        const response = await workspaceRepository.addChannelToWorkspace(workspace , channelName);
+        const response = await workspaceRepository.addChannelToWorkspace(workspaceId , channelName);
         return response;
     } catch (error) {
         console.log(' Add chanel to workspace service error' , error);
