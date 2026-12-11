@@ -141,7 +141,7 @@ export const getWorkspaceService = async(workspaceId , userId) => {
         }
 
         const isMember = isUserMemberOfWorkspace(workspace , userId);
-        if(isMember){
+        if(!isMember){
             throw new ClientError ({
                 explanation : 'Invalid data sent from the client',
                 message : 'User is not a member of workspace',

@@ -28,7 +28,7 @@ const workspaceRepository = {
             throw new ClientError({
                 explanation : 'Invalid data sent from the client',
                 message : 'Workspace not found',
-                statusCode : StatusCodes.NOT_Found
+                statusCode : StatusCodes.NOT_FOUND
             });
         }
 
