@@ -30,8 +30,8 @@ const isUserMemberOfWorkspace = (workspace , userId) => {
 
 
 const isChannelAlreadyPartOfWorkspace = (workspace , channelName) => {
-    return workspace.channel.find(
-        (channel) => channel.name.toLowercase() == channelName.toLowercase()
+    return workspace.channels.find(
+        (channel) => channel.name.toLowerCase() == channelName.toLowerCase()
     )
 }
 
