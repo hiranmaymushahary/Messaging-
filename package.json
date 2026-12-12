@@ -13,10 +13,12 @@
   "type": "module",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "bull": "^4.16.5",
     "dotenv": "^18.0.10",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "express": "^5.3.0",
     "http-status-codes": "^2.3.0",
+    "ioredis": "^6.1.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
     "nodemailer": "^10.6.6",
@@ -26,7 +28,8 @@
   },
   "allowScripts": {
     "fsevents@2.3.3": true,
-    "bcrypt@6.0.0": true
+    "bcrypt@6.0.0": true,
+    "msgpackr-extract@3.0.7": true
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
