@@ -1,13 +1,10 @@
-import { createBullBoard } from '@bull-board/api';
-import { BullAdapter } from '@bull-board/api/bullAdapter';
-import { ExpressAdapter } from '@bull-board/express';
 import express from 'express';
 import { StatusCodes } from 'http-status-codes';
 
+import bullServerAdapter from './config/bullBoardConfig.js';
 import connectDB from './config/dbConfig.js';
 // import mailer from './config/mailConfig.js';
 import { PORT } from './config/serverConfig.js';
-import mailQueue from './queues/mailQueue.js';
 import apiRouter from './routes/apiRoutes.js'
 
 
@@ -18,14 +15,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 
-const bullServerAdapter = new ExpressAdapter();
 
-bullServerAdapter.setBasePath('/ui');
-
-createBullBoard({
-  queues: [new BullAdapter(mailQueue)],
-  serverAdapter : bullServerAdapter
-});
 
 app.use('/ui', bullServerAdapter.getRouter());
 
