@@ -28,3 +28,9 @@ export const getMessageService = async(messageParams , page , limit , user) => {
     }
     return messages;
 }
+
+
+export const createMessageService = async(message) => {
+    const newMessage = await messageRepository.create(message);
+    return newMessage;
+}
