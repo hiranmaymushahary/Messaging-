@@ -3,6 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import channelRepository from '../repositories/channelRepository.js'
 import ClientError from '../utils/errors/clientError.js'
 import { isUserMemberOfWorkspace } from './workspaceService.js';
+import messageRepository from '../repositories/messageRepository.js';
 
 
 export const getChannelByIdService = async(channelId , userId) => {
@@ -30,7 +31,16 @@ export const getChannelByIdService = async(channelId , userId) => {
             })
         }
 
-        return channel;
+        const messages = await messageRepository.getPaginatedmessage({
+            channelId
+        },1 , 20)
+
+        return {
+            ...channel.toObject(),
+            messages
+        };
+
+        
     
     } catch (error) {
         console.log('Get channel by id service error' , error);
