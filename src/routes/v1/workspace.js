@@ -20,11 +20,12 @@ router.post('/' , isAuthenticated ,validate(createWorkspaceSchema) , createWorks
 
 router.get('/' , isAuthenticated , getWorkspaceUserIsMemberOfController);
 
+router.get('/join/:joinCode' , isAuthenticated  , getWorkspaceByJoinCodeController );
+
 router.delete('/:workspaceId' , isAuthenticated , deleteWorkspaceController);
 
 router.get('/:workspaceId' , isAuthenticated , getWorkspaceController);
 
-router.get('/join/:joinCode' , isAuthenticated  , getWorkspaceByJoinCodeController );
 
 router.put('/:workspaceId' , isAuthenticated ,  updateWorkspaceController);
 
